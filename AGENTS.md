@@ -25,6 +25,7 @@ make new OBJECT=fab-lab/laser     # start an object
 make check OBJECT=fab-lab/laser   # check it against the building, its neighbours and the tour
 make check                        # check everything
 make serve                        # build, then view at http://localhost:8000
+make preview                      # draw preview.png, the README picture
 ```
 
 `http://localhost:8000/?look=fab-lab/laser` opens on one object. Use it for screenshots.
@@ -104,7 +105,8 @@ def build():
 
 ## Never commit
 
-- **Generated files:** `site/model.js`, STEP and STL. They are ignored; don't force them in.
+- **Generated files:** `site/model.js`, `preview.png`, STEP and STL. They are ignored; don't force them in. GitHub
+  redraws the README picture after every merge.
 - **Photos and manuals.** Attach them to the issue. Remove location data from photos first, and keep people out
   of them.
 - **Private details:** names, phone numbers, email addresses, door codes, alarm or lock details, keys, or

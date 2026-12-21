@@ -1,6 +1,6 @@
 # Needs uv (https://docs.astral.sh/uv/). It fetches Python and the CAD library by itself.
 # sf3d.py walks areas/ and gathers the objects, so this file never lists them.
-.PHONY: build check cad serve new clean
+.PHONY: build check cad serve new preview clean
 
 build:            ## write site/model.js
 	uv run sf3d.py
@@ -17,5 +17,8 @@ serve:            ## build, then show the site at http://localhost:8000
 new:              ## start an object: make new OBJECT=fab-lab/laser
 	uv run --no-project tools/new.py $(OBJECT)
 
+preview: build   ## draw preview.png, the README picture (needs Chrome or Chromium)
+	uv run --no-project tools/preview.py
+
 clean:
-	rm -f site/model.js sf3d.step sf3d.stl
+	rm -f site/model.js sf3d.step sf3d.stl preview.png

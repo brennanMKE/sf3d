@@ -415,7 +415,7 @@ drawPlan(); sun.shadow.needsUpdate = true;
 setPlay(playing); setMode('tour');
 const begin = () => { last = performance.now(); requestAnimationFrame(frame); };
 // ?look=fab-lab/laser opens on one object, for checking it and for pull request screenshots
-const look = new URLSearchParams(location.search).get('look'), wanted = Object.keys(mesh).filter(n => look && n.startsWith(`object/${look}/`));
+const query = new URLSearchParams(location.search), look = query.get('look'), wanted = Object.keys(mesh).filter(n => look && n.startsWith(`object/${look}/`));
 if (wanted.length) {
   const b = new THREE.Box3(); wanted.forEach(n => b.expandByObject(mesh[n]));
   const c = b.getCenter(new V3());
@@ -424,8 +424,15 @@ if (wanted.length) {
   setMode('over'); Object.assign(orb, { tx: c.x, ty: c.y, tz: c.z, r: Math.max(2, b.getSize(new V3()).length() * 1.5), pitch: .6, yaw: .5 });
   $('where').textContent = look;
 }
+// ?preview draws the whole suite with no controls, for the README picture (tools/preview.py)
+const preview = query.has('preview');
+if (preview) {
+  const [yaw, pitch, r, tx, tz] = (query.get('preview') || '0.95,1,33.5,3.9,-9.8').split(',').map(Number);
+  document.documentElement.classList.add('preview'); setMode('over'); signSize(.62, .9); Object.assign(orb, { yaw, pitch, r, tx, tz });
+  street.visible = false; scene.background = new THREE.Color('#dfe5ea');
+}
 // Browsers refuse image textures on file:// pages, so opening index.html directly starts at the door.
-if (calm || wanted.length || location.protocol === 'file:') begin();
+if (calm || preview || wanted.length || location.protocol === 'file:') begin();
 else loadTexture('plan.png').then(startIntro).catch(e => console.warn(e)).then(begin);
 /*TEST*/
 }

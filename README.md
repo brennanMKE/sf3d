@@ -2,6 +2,10 @@
 
 A 3D model of Suite 1736, home of the [Sequoia Fabrica](https://sequoiafabrica.org) makerspace, traced from its floor plan, and a web page for walking through it.
 
+![The suite from above, with the roof off](https://raw.githubusercontent.com/brennanMKE/sf3d/preview/preview.png)
+
+*Redrawn from the model after every merge. Blue blocks still need modeling.*
+
 | Path | What it is |
 |---|---|
 | `sf3d.py` | Builds the suite: the building, plus every object it finds in `areas/`. |

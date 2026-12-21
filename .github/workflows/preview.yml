@@ -1,0 +1,32 @@
+# Redraws the README picture after every merge. It lives alone on the `preview` branch, replaced each time,
+# so it never appears in a pull request or fills up the history of main.
+name: preview
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: preview
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: sf3d.py
+      - run: sudo apt-get update && sudo apt-get install -y libgl1 libglu1-mesa
+      - run: make preview
+      - name: Replace the preview branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan preview-new
+          git add --force preview.png
+          git commit -m "README picture for ${GITHUB_SHA::7}"
+          git push --force origin preview-new:preview

@@ -112,7 +112,7 @@ def check_files():
     except (OSError, subprocess.CalledProcessError):
         return
     for f in files:
-        if re.search(r"\.(step|stp|stl|3mf|heic|dng)$|^site/model\.js$|^Floorplan\.png$", f, re.I):
+        if re.search(r"\.(step|stp|stl|3mf|heic|dng)$|^site/model\.js$|^preview\.png$|^Floorplan\.png$", f, re.I):
             errors.append(f"{f}: generated or private, take it out of git")
         elif re.match(r"areas/.*\.(jpe?g|png|webp|gif|pdf|glb|obj)$", f, re.I):
             errors.append(f"{f}: attach photos and manuals to the issue instead")
