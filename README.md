@@ -6,7 +6,9 @@ A 3D model of Suite 1736, traced from `Floorplan.png`, and a web page for walkin
 |---|---|
 | `sf3d.py` | The model, written for [build123d](https://github.com/gumyr/build123d). All dimensions and assumptions are named at the top. |
 | `Floorplan.png` | The 2003 floor plan with our equipment marked in purple. |
+| `sf-logo.svg` | The Sequoia Fabrica logo, used for the lettering in the mural. |
 | `site/` | The walkthrough: a static site with no build step. |
+| `site/mural/`, `tools/mural.py` | The mural on the Fab Lab wall, and the script that rebuilds it from photos. |
 | `tools/web_mesh.py` | Converts the model to the mesh the site loads. |
 | `tools/plan_image.py` | Makes `site/plan.png`, the drawing the site opens on, without the letterhead and contact details. |
 
@@ -16,7 +18,8 @@ Horizontal positions are scaled from the room dimensions printed on the plan. Th
 2,306 sq ft, against 2,280 on the plan. The long diagonal dimensions (37'-10" and 23'-9") don't match the
 drawing's own scale and were not used, so measure the pointed north end before relying on it.
 
-The plan has no heights. These are assumed: 16' outer walls, 8' interior walls, mezzanine floor at 8',
+The plan has no heights. Interior walls are 8'11", measured from photos of the mural wall. These are
+assumed: 16' outer walls, mezzanine floor at 8',
 shop window top at 10'6", door and window heights, and the size of every piece of equipment.
 
 ## Change the model
@@ -33,6 +36,18 @@ The model runs in the `build123d-mcp` server, which supplies `show()` and the ex
    ```
 
 A body with a new name also needs adding to `tools/web_mesh.py`, and to `COLOR` in `site/app.js`.
+
+## The mural
+
+Artwork by MeriDrop. `tools/mural.py` straightens two photos to the wall plane, evens out the light, and
+separates the cut-out pieces, which stand off the wall, from what is painted on it:
+
+```sh
+uv run --with opencv-python-headless --with numpy tools/mural.py
+```
+
+It needs `mural/IMG_5150.HEIC` and `mural/IMG_6773.HEIC`, which are git-ignored. The mural is only on the
+site; the STEP and STL exports have a plain wall there.
 
 ## Run the site locally
 

@@ -14,9 +14,9 @@ IN = 25.4
 PX_PER_FT = 13.15
 ORIGIN_PX = (313.0, 1491.5)
 
-# --- heights: ASSUMED, the plan has none ---
+# --- heights: ASSUMED unless noted, the plan has none ---
 SHELL_H = 16 * FT        # perimeter walls
-PARTITION_H = 8 * FT     # interior walls
+PARTITION_H = 107 * IN   # interior walls: measured from photos of the mural wall (8'11")
 MEZZ_Z = 8 * FT          # top of mezzanine floor
 MEZZ_T = 8 * IN
 DOOR_H = 80 * IN
@@ -31,6 +31,7 @@ LEAF_T = 1.75 * IN
 TRANSOM_TOP = 10.5 * FT   # top of the shop window over the front doors
 ROLL_D = 16 * IN          # housing of the rolled-up security gate
 GATE_CLOSED = False       # True puts the lowered gate in the STEP/STL export
+DOOR_FRAME = 5.5 * IN     # white border around the glass in the three shop doors
 STAIR_TREADS = 10        # as drawn
 
 S = FT / PX_PER_FT
@@ -85,6 +86,20 @@ def run(out, t, h, pts, kinds, ext=(0, 0), z=0.0):
 
 def leaf(hinge, tip, z=0.0):
     doors.append(bar(hinge, tip, LEAF_T / S, z + 0.5 * IN, z + DOOR_H - 0.5 * IN))
+
+
+shop_door_frame, shop_door_glass = [], []
+
+
+def glass_leaf(hinge, tip):
+    """White door with one large window, bordered by DOOR_FRAME on all sides."""
+    z0, z1, f, t = 0.5 * IN, DOOR_H - 0.5 * IN, DOOR_FRAME, LEAF_T / S
+    n = hypot(tip[0] - hinge[0], tip[1] - hinge[1])
+    ux, uy = (tip[0] - hinge[0]) / n * f / S, (tip[1] - hinge[1]) / n * f / S
+    a, b = (hinge[0] + ux, hinge[1] + uy), (tip[0] - ux, tip[1] - uy)
+    shop_door_frame.append(fuse([bar(hinge, a, t, z0, z1), bar(b, tip, t, z0, z1),
+                                 bar(a, b, t, z0, z0 + f), bar(a, b, t, z1 - f, z1)]))
+    shop_door_glass.append(bar(a, b, GLASS_T / 4 / S, z0 + f, z1 - f))
 
 
 # --- floor slab (outer footprint) ---
@@ -161,9 +176,12 @@ kitchen_wall_part = fuse([bar((536, 1117.8), (536, 1139), 6, 0, KITCHEN_WALL_H, 
                           bar((536, 1139), (674.6, 1157), 6, 0, KITCHEN_WALL_H)])
 
 # --- doors, open as drawn ---
-for h, t in [((448, 964), (415, 970)), ((447, 1096), (408, 1096)),              # offices
-             ((519, 955), (548, 946.5)), ((529, 975), (565.8, 956.6)),          # shop, restroom 1
-             ((748.8, 1048), (766.4, 1082.6)), ((796, 1156), (779.2, 1130.6)),  # restroom 2, storage
+for h, t in [((448, 964), (415, 970)),       # Wood Shop
+             ((447, 1096), (408, 1096)),     # Fab Lab
+             ((519, 955), (548, 946.5))]:    # Machine Shop
+    glass_leaf(h, t)
+big_restroom_door = bar((529, 975), (565.8, 956.6), LEAF_T / S, 0.5 * IN, DOOR_H - 0.5 * IN)   # white, solid
+for h, t in [((748.8, 1048), (766.4, 1082.6)), ((796, 1156), (779.2, 1130.6)),  # restroom 2, storage
              ((473, 1446.5), (446.5, 1446.5)), ((608, 1470.5), (648.5, 1470.5)),
              ((549, 1476), (549, 1445))]:
     leaf(h, t)
@@ -323,6 +341,9 @@ reg(fuse(mezz_wall), "mezzanine_wall", "beige")
 reg(stair, "stair", "peru")
 reg(Compound(children=glass), "glazing", "lightblue")
 reg(Compound(children=doors), "doors", "saddlebrown")
+reg(big_restroom_door, "big_restroom_door", "white")
+reg(Compound(children=shop_door_frame), "shop_door_frames", "white")
+reg(Compound(children=shop_door_glass), "shop_door_glass", "lightblue")
 reg(storefront_glass, "storefront_glass", "lightblue")
 reg(storefront_frame, "storefront_frame", "dimgray")
 reg(front_door_glass, "front_door_glass", "lightblue")

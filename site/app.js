@@ -22,7 +22,7 @@ Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, n
 scene.add(sun, sun.target);
 
 const COLOR = { floor: '#c9c4bb', perimeter_walls: '#f3f1ec', interior_walls: '#ffffff', kitchen_wall: '#ffffff',
-  mezzanine_floor: '#c49a6c', mezzanine_wall: '#ffffff', stair: '#c49a6c', glazing: '#a9d3e6', doors: '#b98b5e', storefront_glass: '#a9d3e6', storefront_frame: '#3d4148', front_door_glass: '#a9d3e6',
+  mezzanine_floor: '#c49a6c', mezzanine_wall: '#ffffff', stair: '#c49a6c', glazing: '#a9d3e6', doors: '#b98b5e', big_restroom_door: '#ffffff', shop_door_frames: '#ffffff', shop_door_glass: '#a9d3e6', storefront_glass: '#a9d3e6', storefront_frame: '#3d4148', front_door_glass: '#a9d3e6',
   front_door_frame: '#3d4148', gate_housing: '#8d939b', security_gate: '#b4bac1',
   closet_shelf: '#c9a57a', closet_paint_cans: '#c3c8cd', closet_supplies: '#d9853b', closet_trash_bin: '#3c5147', fixtures: '#e4e8ea' };
 const mesh = {}, solid = [], ground = [];
@@ -37,7 +37,7 @@ for (const [name, m] of Object.entries(window.MODEL)) {
   const mat = new THREE.MeshLambertMaterial({ color: COLOR[name] || (equip ? '#7568f5' : '#b9b2ff'), side: THREE.DoubleSide,
     transparent: glass, opacity: glass ? .3 : 1, depthWrite: !glass });
   const o = mesh[name] = new THREE.Mesh(flat, mat);
-  o.castShadow = !glass && !area; o.receiveShadow = !glass;
+  o.castShadow = !glass && !area && !/perimeter|storefront|gate/.test(name);   // indoors is lit evenly, so the mural is not half in shade o.receiveShadow = !glass;
   o.add(new THREE.LineSegments(new THREE.EdgesGeometry(flat, 25), lineMat));
   scene.add(o);
   if (/wall|equip|glazing|fixtures|storefront|gate|closet/.test(name)) solid.push(o);
@@ -50,6 +50,33 @@ ground.push(street);                      // so you can walk in from the sidewal
 const box = new THREE.Box3().setFromObject(mesh.floor);
 const roof = new THREE.Mesh(mesh.floor.geometry, new THREE.MeshBasicMaterial({ color: '#e9e6df', side: THREE.DoubleSide }));
 roof.position.y = 4.8768 + .1524; scene.add(roof);
+
+// ---------- mural on the Fab Lab wall (made by tools/mural.py) ----------
+const mural = new THREE.Group(); scene.add(mural);
+{ const left = X(313), w = X(452.6) - left, h = new THREE.Box3().setFromObject(mesh.interior_walls).max.y;
+  mural.position.set(left, 0, Z(1110.9));
+  // Pieces start in plain colours and take the artwork once it loads (never on file:// pages, where browsers refuse it)
+  const image = (file, use) => location.protocol === 'file:' || new THREE.TextureLoader().load('mural/' + file, t => {
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; use(t);
+  });
+  const faces = [];
+  image('art.jpg', t => {
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / w, 1 / h);      // outlines are in metres
+    const art = new THREE.MeshLambertMaterial({ map: t });
+    faces.forEach(o => { o.material = [art, o.material[1]]; });
+  });
+  image('paint.webp', t => {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false }));
+    p.position.set(w / 2, h / 2, .003); p.receiveShadow = true; mural.add(p);
+  });
+  const path = (P2, flat) => { const s = new P2(); for (let i = 0; i < flat.length; i += 2) s[i ? 'lineTo' : 'moveTo'](flat[i] * w, (1 - flat[i + 1]) * h); return s; };
+  for (const piece of window.MURAL) {
+    const shape = path(THREE.Shape, piece.outline); shape.holes = piece.holes.map(q => path(THREE.Path, q));
+    const side = new THREE.MeshLambertMaterial({ color: piece.edge });
+    const o = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: .014 * piece.layer, bevelEnabled: false }), [side, side]);
+    o.position.z = .004; o.receiveShadow = true; mural.add(o); faces.push(o);
+  }
+}
 
 // ---------- security gate: slides up into its housing and is clipped there ----------
 const gate = mesh.security_gate, GATE_TOP = new THREE.Box3().setFromObject(gate).max.y;
@@ -114,7 +141,7 @@ function step(dx, dz) {
 const ROUTE = [
   [399, 1550, 'Front door', 404, 1300],
   [450, 1505], [456, 1461, 'Trash closet', 503, 1455], [450, 1505], [399, 1500], [399, 1440], [405, 1395],
-  [408, 1366, 'Main room', 520, 1130], [448, 1373], [470, 1397],
+  [408, 1366, 'Main room', 520, 1130], [400, 1240, 'Mural', 383, 1110], [448, 1373], [470, 1397],
   [600, 1390, 'Electronics', 760, 1405],
   [640, 1300, 'TV corner', 745, 1245],
   [590, 1235, 'Marble table', 590, 1160],
@@ -170,6 +197,7 @@ function introFrame(dt) {
     world = at(t, INTRO.risen - 1, INTRO.risen + .6);     // sky and street arrive once the paper is gone
   // the drawing becomes the model
   for (const o of Object.values(mesh)) { o.visible = t > INTRO.rise; o.scale.y = up; }
+  mural.visible = t > INTRO.rise; mural.scale.y = up;
   gate.position.y = gateLift * up; sun.shadow.needsUpdate = up < 1 || t < INTRO.risen + .2;
   for (const { m, c } of inked) m.color.lerpColors(INK, c, at(t, INTRO.rise + .5, INTRO.risen));
   paper.material.opacity = 1 - fade; paper.visible = fade < 1;
@@ -190,6 +218,7 @@ function introFrame(dt) {
 function endIntro() {
   if (mode !== 'intro') return;
   for (const o of Object.values(mesh)) { o.visible = true; o.scale.y = 1; }
+  mural.visible = true; mural.scale.y = 1;
   gate.position.y = gateLift; sun.shadow.needsUpdate = true;
   for (const { m, c } of inked) m.color.copy(c);
   scene.background.copy(SKY); street.visible = signs.visible = true;

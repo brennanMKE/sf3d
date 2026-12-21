@@ -3,6 +3,9 @@
 *.stl
 *.3mf
 
+# Mural photos: phone originals, which can carry their location
+/mural/
+
 # Python
 __pycache__/
 *.pyc
