@@ -1,0 +1,6 @@
+name = "Chair storage"
+status = "placeholder"
+source = "Outline from the floor plan; the height is a guess"
+
+plan_outline = [[684.8, 1089], [713, 1073.6], [738.6, 1119], [709.8, 1132.8]]   # floor plan pixels
+height = 48   # inches

@@ -1,0 +1,6 @@
+name = "TV"
+status = "placeholder"
+source = "Outline from the floor plan; the height is a guess"
+
+plan_outline = [[703, 1219.2], [724.2, 1204.2], [774.4, 1279], [752.6, 1295]]   # floor plan pixels
+height = 72   # inches

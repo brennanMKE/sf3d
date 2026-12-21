@@ -1,0 +1,6 @@
+name = "Knitting machine"
+status = "placeholder"
+source = "Outline from the floor plan; the height is a guess"
+
+plan_outline = [[472.9, 1245.7], [519.2, 1248.7], [517.7, 1368.5], [475.2, 1367.4]]   # floor plan pixels
+height = 48   # inches

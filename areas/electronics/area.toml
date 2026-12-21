@@ -1,0 +1,11 @@
+name = "Electronics"
+
+# Objects are placed in inches from this corner: +x runs along the wall to the right, +y into the room.
+corner = "south-west: street entry wall and the street wall"
+origin = [608, 1483]   # floor plan pixels
+angle = 0   # degrees, direction of +x, counterclockwise from east
+
+outline = [[696.9, 1337.2], [804.1, 1336], [804.8, 1477.5], [696.9, 1478.7]]   # floor plan pixels
+zone = true   # colour the floor inside the outline
+
+sign_at = [751, 1407]

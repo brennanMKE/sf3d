@@ -1,0 +1,8 @@
+name = "Paint shelf"
+status = "modeled"
+source = "Described by a member; every size is estimated"
+
+at = [21.9, 43.8]         # inches from the area's corner to the middle of the object
+rotation = 0              # degrees counterclockwise; at 0 the front faces the area's -y side
+size = [42, 11, 72]       # overall width, depth, height in inches; the check compares the model to it
+sign = false

@@ -1,0 +1,11 @@
+name = "Sewing"
+
+# Objects are placed in inches from this corner: +x runs along the wall to the right, +y into the room.
+corner = "south-west: outer west wall and the Wood Shop wall"
+origin = [313, 802.8]   # floor plan pixels
+angle = 0   # degrees, direction of +x, counterclockwise from east
+
+outline = [[314, 707], [382, 707], [494, 631], [567, 736], [478, 797], [411, 802], [314, 798]]   # floor plan pixels
+zone = true   # colour the floor inside the outline
+
+sign_at = [430, 752]

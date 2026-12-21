@@ -1,0 +1,11 @@
+name = "Machine shop"
+
+# Objects are placed in inches from this corner: +x runs along the wall to the right, +y into the room.
+corner = "by the door: hallway wall and the big restroom wall"
+origin = [521.5, 964.2]   # floor plan pixels
+angle = 31   # degrees, direction of +x, counterclockwise from east
+
+outline = [[487.4, 806.8], [575.4, 755.6], [648.4, 878.8], [517.8, 957.2]]   # floor plan pixels
+zone = true   # colour the floor inside the outline
+
+sign_at = [563, 856]

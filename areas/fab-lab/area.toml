@@ -1,0 +1,11 @@
+name = "Fab lab"
+
+# Objects are placed in inches from this corner: +x runs along the wall to the right, +y into the room.
+corner = "south-west: outer west wall and the back of the mural wall"
+origin = [313, 1105.1]   # floor plan pixels
+angle = 0   # degrees, direction of +x, counterclockwise from east
+
+outline = [[314, 977.5], [439.8, 978], [444.9, 1099.6], [315, 1097]]   # floor plan pixels
+zone = true   # colour the floor inside the outline
+
+sign_at = [380, 1038]

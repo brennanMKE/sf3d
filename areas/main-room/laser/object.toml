@@ -1,0 +1,6 @@
+name = "Laser"
+status = "placeholder"
+source = "Outline from the floor plan; the height is a guess"
+
+plan_outline = [[319.1, 1341.3], [360.2, 1341.3], [357.2, 1414.1], [320.2, 1414.1]]   # floor plan pixels
+height = 42   # inches

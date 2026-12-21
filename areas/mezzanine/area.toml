@@ -1,0 +1,7 @@
+name = "Mezzanine"
+
+# Objects are placed in inches from this corner: +x runs along the wall to the right, +y into the room.
+corner = "south-west: outer west wall and the mezzanine front wall"
+origin = [313, 583.5]   # floor plan pixels
+angle = 0   # degrees, direction of +x, counterclockwise from east
+floor = 96   # inches above the main floor
