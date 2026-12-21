@@ -1,0 +1,6 @@
+name = "Loom"
+status = "placeholder"
+source = "Outline from the floor plan; the height is a guess"
+
+plan_outline = [[358, 494], [410, 489], [462, 578], [358, 572]]   # floor plan pixels
+height = 54   # inches

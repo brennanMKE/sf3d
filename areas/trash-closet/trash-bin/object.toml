@@ -1,0 +1,9 @@
+name = "Trash bin"
+status = "modeled"
+source = "Described by a member; every size is estimated"
+
+at = [31.25, 15.5]        # inches from the area's corner to the middle of the object
+rotation = 0
+z = 2                     # inches above the floor (it stands on wheels)
+size = [23.25, 25.5, 39]
+sign = false

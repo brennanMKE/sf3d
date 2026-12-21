@@ -1,0 +1,6 @@
+name = "Main room"
+
+# Objects are placed in inches from this corner: +x runs along the wall to the right, +y into the room.
+corner = "south-west: outer west wall and the storefront"
+origin = [313, 1422.5]   # floor plan pixels
+angle = 0   # degrees, direction of +x, counterclockwise from east

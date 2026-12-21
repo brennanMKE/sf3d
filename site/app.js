@@ -1,6 +1,7 @@
-{
+if (!window.SUITE) document.getElementById('where').textContent = 'The model is not built yet. Run make, then reload.';
+else {
 const $ = id => document.getElementById(id), V3 = THREE.Vector3;
-// Floorplan.png pixels -> metres, the same mapping as sf3d.py (three.js is Y up, north = -Z)
+// Floor plan pixels -> metres, the same mapping as lib/plan.py (three.js is Y up, north = -Z)
 const S = 0.3048 / 13.15, X = px => (px - 313) * S, Z = py => (py - 1491.5) * S;
 const EYE = 1.6, BODY = 0.2;
 
@@ -21,27 +22,23 @@ sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
 Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 60 });
 scene.add(sun, sun.target);
 
-const COLOR = { floor: '#c9c4bb', perimeter_walls: '#f3f1ec', interior_walls: '#ffffff', kitchen_wall: '#ffffff',
-  mezzanine_floor: '#c49a6c', mezzanine_wall: '#ffffff', stair: '#c49a6c', glazing: '#a9d3e6', doors: '#b98b5e', big_restroom_door: '#ffffff', shop_door_frames: '#ffffff', shop_door_glass: '#a9d3e6', storefront_glass: '#a9d3e6', storefront_frame: '#3d4148', front_door_glass: '#a9d3e6',
-  front_door_frame: '#3d4148', gate_housing: '#8d939b', security_gate: '#b4bac1',
-  closet_shelf: '#c9a57a', closet_paint_cans: '#c3c8cd', closet_supplies: '#d9853b', closet_trash_bin: '#3c5147', fixtures: '#e4e8ea' };
 const mesh = {}, solid = [], ground = [];
 const lineMat = new THREE.LineBasicMaterial({ color: '#4a4658', transparent: true, opacity: .55 });
-for (const [name, m] of Object.entries(window.MODEL)) {
+for (const [name, m] of Object.entries(SUITE.bodies)) {
   const g = new THREE.BufferGeometry(), p = new Float32Array(m.v.length);
   for (let i = 0; i < p.length; i += 3) { p[i] = m.v[i] / 1000; p[i + 1] = m.v[i + 2] / 1000; p[i + 2] = -m.v[i + 1] / 1000; }
   g.setAttribute('position', new THREE.BufferAttribute(p, 3));
   g.setIndex(m.t);
   const flat = g.toNonIndexed(); flat.computeVertexNormals();
-  const area = name.startsWith('area_'), equip = name.startsWith('equip_'), glass = /glazing|glass/.test(name);
-  const mat = new THREE.MeshLambertMaterial({ color: COLOR[name] || (equip ? '#7568f5' : '#b9b2ff'), side: THREE.DoubleSide,
+  const area = name.startsWith('area/'), object = name.startsWith('object/'), glass = m.color === 'glass';
+  const mat = new THREE.MeshLambertMaterial({ color: glass ? '#a9d3e6' : m.color, side: THREE.DoubleSide,
     transparent: glass, opacity: glass ? .3 : 1, depthWrite: !glass });
   const o = mesh[name] = new THREE.Mesh(flat, mat);
-  o.castShadow = !glass && !area && !/perimeter|storefront|gate|ceiling/.test(name);   // indoors is lit evenly, so the mural is not half in shade o.receiveShadow = !glass;
+  o.castShadow = !glass && !area && (object || !/perimeter|storefront|gate|ceiling/.test(name));   // the shell casts none, so the mural is not half in shade
   o.add(new THREE.LineSegments(new THREE.EdgesGeometry(flat, 25), lineMat));
   scene.add(o);
-  if (/wall|equip|glazing|fixtures|storefront|gate|closet/.test(name)) solid.push(o);
-  if (/^floor|mezzanine_floor|stair/.test(name)) ground.push(o);
+  if (object || !area && /wall|glazing|fixtures|storefront|gate/.test(name)) solid.push(o);
+  if (/^(floor|mezzanine_floor|stair)$/.test(name)) ground.push(o);
 }
 const street = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshLambertMaterial({ color: '#a9abb0' }));
 street.rotation.x = -Math.PI / 2; street.position.set(5, -.16, -13); scene.add(street);
@@ -114,18 +111,15 @@ function moveGate(dt) {
 }
 
 // ---------- name signs ----------
-const SIGNS = [['Sewing', 430, 752, 1.5], ['Wood shop', 368, 890, 1.5], ['Fab lab', 380, 1038, 1.5], ['Machine shop', 563, 856, 1.5],
-  ['Electronics', 751, 1407, 1.5], ['Riso', 334, 1261, 1.45], ['Laser', 339, 1378, 1.45], ['Knitting machine', 496, 1307, 1.6],
-  ['Marble table', 590, 1169, 1.3], ['TV', 738, 1249, 2.2], ['Chair storage', 711, 1103, 1.6], ['Loom', 404, 540, 4.2], ['Kitchen', 612, 1100, 1.7], ['Trash and paint', 512, 1462, 1.85]];
 const signs = new THREE.Group(); scene.add(signs);
-for (const [text, px, py, y] of SIGNS) {
+for (const [text, mx, my, mz] of SUITE.signs) {
   const c = document.createElement('canvas'), k = c.getContext('2d'), f = '800 64px Archivo, Helvetica, Arial, sans-serif';
   k.font = f; c.width = Math.ceil(k.measureText(text).width) + 56; c.height = 100;
   k.fillStyle = '#2a12e8'; k.beginPath(); k.roundRect(0, 0, c.width, 100, 14); k.fill();
   k.font = f; k.fillStyle = '#fff'; k.textBaseline = 'middle'; k.fillText(text, 28, 54);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t }));
-  s.userData = { w: c.width / 100, y }; s.position.set(X(px), y + .25, Z(py)); signs.add(s);
+  const y = mz / 1000; s.userData = { w: c.width / 100, y }; s.position.set(mx / 1000, y + .25, -my / 1000); signs.add(s);
 }
 const signSize = (h, lift) => signs.children.forEach(s => { s.scale.set(h * s.userData.w, h, 1); s.position.y = s.userData.y + .25 + lift; s.material.depthTest = !lift; });
 
@@ -157,27 +151,12 @@ function step(dx, dz) {
   }
 }
 
-// ---------- tour: [px, py, stop name, look-at px, look-at py, pitch]; it holds still at each stop, facing the look-at point ----------
+// ---------- tour: the route is in building/tour.toml; it holds still at each stop, facing its subject ----------
 // Between stops the view turns once, straight from one subject to the next, whatever way the path bends.
 const HOLD = 3, PACE = 1.1, TURN = 40;   // seconds, metres a second, degrees a second (averages)
-const ROUTE = [
-  [399, 1550, 'Front door', 404, 1300],
-  [450, 1505], [456, 1461, 'Trash closet', 503, 1455], [450, 1505], [399, 1500], [399, 1440], [405, 1395],
-  [408, 1366, 'Main room', 520, 1130], [383, 1290, 'Mural', 383, 1110], [448, 1373], [470, 1397],
-  [600, 1390, 'Electronics', 760, 1405],
-  [640, 1300, 'TV corner', 745, 1245],
-  [590, 1250, 'Marble table', 590, 1168],
-  [495, 1200], [490, 1090],
-  [548, 1092], [558, 1097, 'Kitchen', 645, 1094], [548, 1092], [490, 1085],
-  [449, 1078], [420, 1068, 'Fab lab', 380, 1038], [449, 1078], [482, 1070], [484, 965],
-  [443, 945], [415, 925, 'Wood shop', 372, 888], [443, 945], [478, 935],
-  [513.5, 938], [540, 915, 'Machine shop', 566, 852], [513.5, 938], [475, 920],
-  [448, 812, 'Sewing', 428, 720], [400, 730],
-  [340, 712], [340, 640], [340, 588],
-  [336, 574, 'Mezzanine and loom', 410, 533, -.3]];
 const D = Math.PI / 180, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ease = t => t * t * (3 - 2 * t);
 const heading = (a, b) => Math.atan2(-(b.x - a.x), -(b.z - a.z));
-const keys = ROUTE.map(([px, py, name, lx, ly, pitch = -.06]) => ({ x: X(px), z: Z(py), name, pitch, look: name && { x: X(lx), z: Z(ly) } }));
+const keys = SUITE.tour.map(([px, py, name, lx, ly, pitch = -.06]) => ({ x: X(px), z: Z(py), name, pitch, look: name && { x: X(lx), z: Z(ly) } }));
 const legs = [], stops = []; let T = 0;
 { let yaw = heading(keys[0], keys[0].look), from = keys[0], path = [];
   for (const k of keys) {
@@ -255,7 +234,7 @@ $('skip').onclick = endIntro;
 
 // ---------- modes ----------
 let mode = 'tour', shownStop = '';
-const orb = { yaw: .75, pitch: .95, r: 38, tx: 6, tz: -10.5 };
+const orb = { yaw: .75, pitch: .95, r: 38, tx: 6, ty: 0, tz: -10.5 };
 const HINT = { walk: matchMedia('(pointer: coarse)').matches ? 'Drag to look. Use the arrows to move, or tap the map.' : '',
   over: 'Drag to turn, scroll or pinch to zoom, right-drag to slide. Some heights are estimates.' };
 function setMode(m) {
@@ -349,7 +328,7 @@ canvas.onpointermove = e => {
   if (mode === 'tour') { if (Math.abs(dx) + Math.abs(dy) < 2) return; setMode('walk'); }
   me.yaw += dx * .0045; me.pitch = Math.max(-1.3, Math.min(1.3, me.pitch + dy * .0045));
 };
-const zoom = f => orb.r = Math.min(70, Math.max(5, orb.r * f));
+const zoom = f => orb.r = Math.min(70, Math.max(1.5, orb.r * f));
 canvas.addEventListener('wheel', e => { e.preventDefault(); if (mode === 'over') zoom(Math.exp(e.deltaY * .001)); }, { passive: false });
 
 // ---------- map: one top-down render, cut at 1.2 m ----------
@@ -420,8 +399,8 @@ function frame(now) {
   if (mode === 'intro') introFrame(dt);
   else if (mode === 'over') {
     const c = Math.cos(orb.pitch), r = orb.r * Math.max(1, 1 / cam.aspect * .8);
-    cam.position.set(orb.tx + Math.sin(orb.yaw) * c * r, Math.sin(orb.pitch) * r, orb.tz + Math.cos(orb.yaw) * c * r);
-    cam.lookAt(orb.tx, 0, orb.tz);
+    cam.position.set(orb.tx + Math.sin(orb.yaw) * c * r, orb.ty + Math.sin(orb.pitch) * r, orb.tz + Math.cos(orb.yaw) * c * r);
+    cam.lookAt(orb.tx, orb.ty, orb.tz);
   } else { cam.position.set(me.x, me.eye, me.z); cam.rotation.set(me.pitch, me.yaw, 0); }
   for (const s of signs.children) s.visible = mode === 'over' || s.position.distanceTo(cam.position) > .95;
   drawMap(me.x, me.z, me.yaw);
@@ -435,8 +414,18 @@ sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true;
 drawPlan(); sun.shadow.needsUpdate = true;
 setPlay(playing); setMode('tour');
 const begin = () => { last = performance.now(); requestAnimationFrame(frame); };
+// ?look=fab-lab/laser opens on one object, for checking it and for pull request screenshots
+const look = new URLSearchParams(location.search).get('look'), wanted = Object.keys(mesh).filter(n => look && n.startsWith(`object/${look}/`));
+if (wanted.length) {
+  const b = new THREE.Box3(); wanted.forEach(n => b.expandByObject(mesh[n]));
+  const c = b.getCenter(new V3());
+  for (const [n, o] of Object.entries(mesh)) if (!/^(floor|mezzanine_floor|stair|area)/.test(n) && !wanted.includes(n)) o.visible = false;   // they would hide it
+  mural.visible = signs.visible = false;
+  setMode('over'); Object.assign(orb, { tx: c.x, ty: c.y, tz: c.z, r: Math.max(2, b.getSize(new V3()).length() * 1.5), pitch: .6, yaw: .5 });
+  $('where').textContent = look;
+}
 // Browsers refuse image textures on file:// pages, so opening index.html directly starts at the door.
-if (calm || location.protocol === 'file:') begin();
+if (calm || wanted.length || location.protocol === 'file:') begin();
 else loadTexture('plan.png').then(startIntro).catch(e => console.warn(e)).then(begin);
 /*TEST*/
 }

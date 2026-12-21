@@ -1,0 +1,6 @@
+name = "Marble table"
+status = "placeholder"
+source = "Outline from the floor plan; the height is a guess"
+
+plan_outline = [[535.4, 1146.6], [649.9, 1161.6], [646.7, 1190.1], [528.3, 1177.9]]   # floor plan pixels
+height = 36   # inches

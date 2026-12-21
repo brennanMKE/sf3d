@@ -1,0 +1,12 @@
+name = "Trash and paint"
+
+# Objects are placed in inches from this corner: +x runs along the wall to the right, +y into the room.
+corner = "south-west: hallway side and the street wall"
+origin = [479, 1483]   # floor plan pixels
+angle = 0   # degrees, direction of +x, counterclockwise from east
+
+outline = [[479, 1428.5], [527, 1428.5], [527, 1483], [479, 1483]]   # floor plan pixels
+zone = false   # colour the floor inside the outline
+
+sign_at = [512, 1462]
+sign_height = 73   # inches

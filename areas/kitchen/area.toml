@@ -1,0 +1,9 @@
+name = "Kitchen"
+
+# Objects are placed in inches from this corner: +x runs along the wall to the right, +y into the room.
+corner = "south-west: inside corner of the wall behind the marble table"
+origin = [539, 1136]   # floor plan pixels
+angle = 0   # degrees, direction of +x, counterclockwise from east
+
+sign_at = [612, 1100]
+sign_height = 67   # inches

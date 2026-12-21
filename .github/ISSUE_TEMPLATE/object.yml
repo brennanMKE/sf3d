@@ -1,0 +1,33 @@
+name: Object to model
+description: A piece of furniture, an appliance or a tool that should be in the model
+title: "Model: "
+labels: [object]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Electronics, Fab lab, Kitchen, Machine shop, Main room, Mezzanine, Sewing, Trash closet, Wood shop]
+    validations: { required: true }
+  - type: input
+    id: what
+    attributes:
+      label: Make and model
+      placeholder: Leave empty if unknown
+  - type: textarea
+    id: size
+    attributes:
+      label: Measurements
+      description: Overall width, depth and height, and any part that stands out. Say how you measured.
+    validations: { required: true }
+  - type: textarea
+    id: place
+    attributes:
+      label: Where it is
+      description: Distance from two walls to its nearest sides, and which way its front faces.
+    validations: { required: true }
+  - type: textarea
+    id: photos
+    attributes:
+      label: Photos
+      description: Front, side and back if you can. Remove location data first, and keep people out of the picture.

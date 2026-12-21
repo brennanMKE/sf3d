@@ -1,0 +1,6 @@
+name = "Riso"
+status = "placeholder"
+source = "Outline from the floor plan; the height is a guess"
+
+plan_outline = [[318.4, 1230.4], [349.7, 1228.9], [349.7, 1291.3], [319.1, 1293.5]]   # floor plan pixels
+height = 42   # inches
