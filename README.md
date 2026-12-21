@@ -18,9 +18,9 @@ Horizontal positions are scaled from the room dimensions printed on the plan. Th
 2,306 sq ft, against 2,280 on the plan. The long diagonal dimensions (37'-10" and 23'-9") don't match the
 drawing's own scale and were not used, so measure the pointed north end before relying on it.
 
-The plan has no heights. Interior walls are 8'11", measured from photos of the mural wall. These are
-assumed: 16' outer walls, mezzanine floor at 8',
-shop window top at 10'6", door and window heights, and the size of every piece of equipment.
+The plan has no heights. Interior walls and the tile ceiling are at 8'11", measured from photos of the mural
+wall; the ceiling covers everything south of the sewing area. These are assumed: 16' outer walls,
+mezzanine floor at 8', shop window top at 7'11" (what fits under the ceiling with the gate roll), door and window heights, and the size of every piece of equipment.
 
 ## Change the model
 

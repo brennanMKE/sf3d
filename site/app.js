@@ -37,7 +37,7 @@ for (const [name, m] of Object.entries(window.MODEL)) {
   const mat = new THREE.MeshLambertMaterial({ color: COLOR[name] || (equip ? '#7568f5' : '#b9b2ff'), side: THREE.DoubleSide,
     transparent: glass, opacity: glass ? .3 : 1, depthWrite: !glass });
   const o = mesh[name] = new THREE.Mesh(flat, mat);
-  o.castShadow = !glass && !area && !/perimeter|storefront|gate/.test(name);   // indoors is lit evenly, so the mural is not half in shade o.receiveShadow = !glass;
+  o.castShadow = !glass && !area && !/perimeter|storefront|gate|ceiling/.test(name);   // indoors is lit evenly, so the mural is not half in shade o.receiveShadow = !glass;
   o.add(new THREE.LineSegments(new THREE.EdgesGeometry(flat, 25), lineMat));
   scene.add(o);
   if (/wall|equip|glazing|fixtures|storefront|gate|closet/.test(name)) solid.push(o);
@@ -51,14 +51,34 @@ const box = new THREE.Box3().setFromObject(mesh.floor);
 const roof = new THREE.Mesh(mesh.floor.geometry, new THREE.MeshBasicMaterial({ color: '#e9e6df', side: THREE.DoubleSide }));
 roof.position.y = 4.8768 + .1524; scene.add(roof);
 
+// Images come through fetch and a blob: a sandboxed page (a claude.ai artifact) may not use them in WebGL otherwise.
+async function loadTexture(file) {
+  const res = await fetch(file); if (!res.ok) throw new Error(file + ' ' + res.status);
+  const url = URL.createObjectURL(await res.blob());
+  try { const t = await new THREE.TextureLoader().loadAsync(url); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+  finally { URL.revokeObjectURL(url); }
+}
+
+// ---------- tile ceiling: 2 ft grid, only for the indoor views ----------
+const ceiling = [mesh.tile_ceiling, mesh.ceiling_fascia];
+{ const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = c.height = 128;
+  k.fillStyle = '#efece5'; k.fillRect(0, 0, 128, 128);
+  k.fillStyle = '#dedad1'; for (let i = 0; i < 260; i++) k.fillRect(i * 73 % 127, i * 41 % 125, 1 + i % 2, 1);
+  k.strokeStyle = '#c9c5bb'; k.lineWidth = 5; k.strokeRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  const p = mesh.tile_ceiling.geometry.attributes.position, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) / .6096; uv[i * 2 + 1] = p.getZ(i) / .6096; }
+  mesh.tile_ceiling.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  mesh.tile_ceiling.material = new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide });
+}
+const showCeiling = on => { roof.visible = on; ceiling.forEach(o => o.visible = on); };
+
 // ---------- mural on the Fab Lab wall (made by tools/mural.py) ----------
 const mural = new THREE.Group(); scene.add(mural);
 { const left = X(313), w = X(452.6) - left, h = new THREE.Box3().setFromObject(mesh.interior_walls).max.y;
   mural.position.set(left, 0, Z(1110.9));
   // Pieces start in plain colours and take the artwork once it loads (never on file:// pages, where browsers refuse it)
-  const image = (file, use) => location.protocol === 'file:' || new THREE.TextureLoader().load('mural/' + file, t => {
-    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; use(t);
-  });
+  const image = (file, use) => location.protocol === 'file:' || loadTexture('mural/' + file).then(use).catch(e => console.warn(e));
   const faces = [];
   image('art.jpg', t => {
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / w, 1 / h);      // outlines are in metres
@@ -212,7 +232,7 @@ function introFrame(dt) {
   cam.position.set(mix(cx + Math.sin(yaw) * flat, door.x, w), mix(Math.sin(pitch) * r, door.feet + EYE, w), mix(cz + Math.cos(yaw) * flat, door.z, w));
   cam.rotation.set(mix(-pitch, -.06, w), mix(yaw, door.yaw, w), 0);
   cam.fov = mix(fov, wide < 1 ? 82 : 68, w); cam.near = mix(r * .1, .05, w); cam.far = r + 200; cam.updateProjectionMatrix();
-  roof.visible = cam.position.y < 4.8; signs.visible = w > .6;
+  showCeiling(cam.position.y < 4.8); signs.visible = w > .6;
   if (t >= INTRO.end) endIntro();
 }
 function endIntro() {
@@ -227,7 +247,6 @@ function endIntro() {
   tourT = 0; tourFeet = tourPose(0).feet; setMode('tour'); setPlay(true);
 }
 function startIntro(texture) {
-  texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8;
   paper = new THREE.Mesh(new THREE.PlaneGeometry((PLAN.x1 - PLAN.x0) * S, (PLAN.y1 - PLAN.y0) * S),
     new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }));
   paper.rotation.x = -Math.PI / 2; paper.position.set(X((PLAN.x0 + PLAN.x1) / 2), .02, Z((PLAN.y0 + PLAN.y1) / 2));
@@ -240,14 +259,14 @@ $('skip').onclick = endIntro;
 let mode = 'tour', shownStop = '';
 const orb = { yaw: .75, pitch: .95, r: 38, tx: 6, tz: -10.5 };
 const HINT = { walk: matchMedia('(pointer: coarse)').matches ? 'Drag to look. Use the arrows to move, or tap the map.' : '',
-  over: 'Drag to turn, scroll or pinch to zoom, right-drag to slide. Heights are assumed, not measured.' };
+  over: 'Drag to turn, scroll or pinch to zoom, right-drag to slide. Some heights are estimates.' };
 function setMode(m) {
   mode = m; document.body.className = m;
   document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
   $('tourctl').hidden = m !== 'tour'; $('stops').hidden = m === 'over';
   $('hint').textContent = HINT[m] || ''; walkHint();
   if (m !== 'walk' && document.pointerLockElement) document.exitPointerLock();
-  roof.visible = m !== 'over'; signSize(m === 'over' ? .75 : .2, m === 'over' ? 1.6 : 0);
+  showCeiling(m !== 'over'); signSize(m === 'over' ? .75 : .2, m === 'over' ? 1.6 : 0);
   if (m === 'walk') { me.pitch = 0; canvas.focus({ preventScroll: true }); }
   if (m === 'over') $('where').textContent = 'The whole suite, roof off';
   shownStop = null; size();
@@ -420,6 +439,6 @@ setPlay(playing); setMode('tour');
 const begin = () => { last = performance.now(); requestAnimationFrame(frame); };
 // Browsers refuse image textures on file:// pages, so opening index.html directly starts at the door.
 if (calm || location.protocol === 'file:') begin();
-else new THREE.TextureLoader().load('plan.png', t => { startIntro(t); begin(); }, undefined, begin);
+else loadTexture('plan.png').then(startIntro).catch(e => console.warn(e)).then(begin);
 /*TEST*/
 }

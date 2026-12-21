@@ -6,7 +6,7 @@ The gate is always written lowered, because the page raises and lowers it itself
 """
 NAMES = """floor perimeter_walls interior_walls kitchen_wall mezzanine_floor mezzanine_wall stair
 glazing doors big_restroom_door shop_door_frames shop_door_glass storefront_glass storefront_frame front_door_glass front_door_frame gate_housing
-closet_shelf closet_paint_cans closet_supplies closet_trash_bin fixtures
+tile_ceiling ceiling_fascia closet_shelf closet_paint_cans closet_supplies closet_trash_bin fixtures
 area_sewing area_wood_shop area_fab_lab area_machine_shop area_electronics
 equip_riso equip_laser equip_knitting_machine equip_marble_table equip_tv equip_chair_storage
 equip_loom""".split()

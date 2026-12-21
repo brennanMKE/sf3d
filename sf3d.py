@@ -17,6 +17,7 @@ ORIGIN_PX = (313.0, 1491.5)
 # --- heights: ASSUMED unless noted, the plan has none ---
 SHELL_H = 16 * FT        # perimeter walls
 PARTITION_H = 107 * IN   # interior walls: measured from photos of the mural wall (8'11")
+CEILING_H = PARTITION_H  # tile ceiling over everything south of the sewing area
 MEZZ_Z = 8 * FT          # top of mezzanine floor
 MEZZ_T = 8 * IN
 DOOR_H = 80 * IN
@@ -28,8 +29,8 @@ SLAB_T = 6 * IN
 ZONE_T = 1 * IN
 GLASS_T = 1 * IN
 LEAF_T = 1.75 * IN
-TRANSOM_TOP = 10.5 * FT   # top of the shop window over the front doors
-ROLL_D = 16 * IN          # housing of the rolled-up security gate
+ROLL_D = 12 * IN          # housing of the rolled-up security gate, tight under the ceiling
+TRANSOM_TOP = CEILING_H - ROLL_D   # top of the shop window over the front doors
 GATE_CLOSED = False       # True puts the lowered gate in the STEP/STL export
 DOOR_FRAME = 5.5 * IN     # white border around the glass in the three shop doors
 STAIR_TREADS = 10        # as drawn
@@ -223,6 +224,12 @@ gate_housing = Compound(children=[
         TRANSOM_TOP, TRANSOM_TOP + ROLL_D),
     *[bar((x - 1.2, GATE_Y), (x + 1.2, GATE_Y), 3.4, 0, TRANSOM_TOP) for x in (SHOP_X[0] - 2, SHOP_X[3] + 2)]])
 
+# --- tile ceiling, and the wall that closes the gap above it on the sewing side ---
+CEILING_EDGE = [(312, 806.5), (411, 814.5), (482, 806.2), (577, 747.8), (hyp_x(747.8, 3), 747.8)]
+ceiling = prism([*CEILING_EDGE, (hyp_x(1192, 3), 1192), (765, 1245), (812, 1331), (812, 1488), (606, 1488),
+                 (606, 1425.5), (312, 1425.5)], CEILING_H, CEILING_H + 1 * IN) - fuse(shell)
+ceiling_fascia = fuse([bar(a, b, 5, CEILING_H + 1 * IN, SHELL_H, (0, 2)) for a, b in zip(CEILING_EDGE, CEILING_EDGE[1:])])
+
 # --- trash closet: paint shelf on the left as you walk in, bin at the back right ---
 SHELF_X, SHELF_Y = (480, 526), (1429, 1441)
 SHELF_Z = [6 * IN, 24 * IN, 42 * IN, 60 * IN]
@@ -348,6 +355,8 @@ reg(storefront_glass, "storefront_glass", "lightblue")
 reg(storefront_frame, "storefront_frame", "dimgray")
 reg(front_door_glass, "front_door_glass", "lightblue")
 reg(front_door_frame, "front_door_frame", "dimgray")
+reg(ceiling, "tile_ceiling", "white")
+reg(ceiling_fascia, "ceiling_fascia", "beige")
 reg(closet_shelf, "closet_shelf", "tan")
 reg(closet_cans, "closet_paint_cans", "silver")
 reg(closet_supplies, "closet_supplies", "orange")
