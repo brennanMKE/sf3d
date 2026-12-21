@@ -12,6 +12,8 @@ A 3D model of Suite 1736, traced from `Floorplan.png`, and a web page for walkin
 | `tools/web_mesh.py` | Converts the model to the mesh the site loads. |
 | `tools/plan_image.py` | Makes `site/plan.png`, the drawing the site opens on, without the letterhead and contact details. |
 
+Spotted something wrong or missing? Open an issue or send a pull request.
+
 ## Accuracy
 
 Horizontal positions are scaled from the room dimensions printed on the plan. The footprint comes to
