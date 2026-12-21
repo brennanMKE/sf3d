@@ -5,7 +5,7 @@ A 3D model of Suite 1736, traced from `Floorplan.png`, and a web page for walkin
 | Path | What it is |
 |---|---|
 | `sf3d.py` | The model, written for [build123d](https://github.com/gumyr/build123d). All dimensions and assumptions are named at the top. |
-| `Floorplan.png` | The 2003 floor plan with our equipment marked in purple. |
+| `Floorplan.png` | The 2003 floor plan with our equipment marked in purple. Not in git, because it carries contact details; `site/plan.png` is the cleaned drawing. |
 | `sf-logo.svg` | The Sequoia Fabrica logo, used for the lettering in the mural. |
 | `site/` | The walkthrough: a static site with no build step. |
 | `site/mural/`, `tools/mural.py` | The mural on the Fab Lab wall, and the script that rebuilds it from photos. |

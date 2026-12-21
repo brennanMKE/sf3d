@@ -6,6 +6,9 @@
 # Mural photos: phone originals, which can carry their location
 /mural/
 
+# The original floor plan: it carries other people's contact details
+/Floorplan.png
+
 # Python
 __pycache__/
 *.pyc
