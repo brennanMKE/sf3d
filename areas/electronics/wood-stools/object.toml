@@ -1,0 +1,8 @@
+name = "Wood stools"
+status = "modeled"
+source = "Described by a member as typical wood stools; every size and the position are estimated"
+
+at = [143, 27]
+rotation = 0
+size = [50, 14, 24]       # two stools, 36 in apart
+sign = false
