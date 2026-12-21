@@ -1,0 +1,8 @@
+name = "Band saw"
+status = "modeled"
+source = "Position estimated from a photo. Brought over from the Machine Room layout project. WEN 3962, maker's size plus its mobile base; table height estimated"
+
+at = [91, 124.5]
+rotation = 270
+size = [24, 23.5, 62.75]
+sign = false

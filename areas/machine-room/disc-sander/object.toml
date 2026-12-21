@@ -1,0 +1,9 @@
+name = "Disc sander"
+status = "modeled"
+source = "Position estimated from a photo. Brought over from the Machine Room layout project. Size estimated from a photo. On the metal stand"
+
+at = [114, 126.5]
+rotation = 0
+z = 24
+size = [17, 15, 13.4]
+sign = false

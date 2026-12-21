@@ -1,4 +1,4 @@
-name = "Machine shop"
+name = "Machine room"
 
 # Objects are placed in inches from this corner: +x runs along the wall to the right, +y into the room.
 corner = "by the door: hallway wall and the big restroom wall"

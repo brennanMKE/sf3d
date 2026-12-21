@@ -1,0 +1,8 @@
+name = "Table saw"
+status = "modeled"
+source = "Position estimated from a photo. Brought over from the Machine Room layout project. SawStop Compact, maker's size; 33 in to the table and 36 in to the top of the fence were measured on its wood base"
+
+at = [125.5, 57]
+rotation = 0
+size = [25.2, 26, 36]
+sign = false

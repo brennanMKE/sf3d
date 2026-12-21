@@ -92,7 +92,7 @@ run(partitions, 5.8, PARTITION_H, [(449.7, 963.6), (449.7, 987.6), (449.7, 1048.
                                    (449.7, 1098), (449.7, 1110.9)], "wgwdw")
 run(partitions, 5.8, PARTITION_H, [(312, 1108), (452.6, 1108)], "w")
 
-# --- machine shop ---
+# --- machine room ---
 run(partitions, 5, PARTITION_H, [(482, 806.2), (577, 747.8)], "w", (2.5, 0))
 run(partitions, 5, PARTITION_H, [(482, 806.2), (486.2, 821.2), (506, 906), (508.2, 918.2),
                                  (518.8, 957.2), (526.8, 977)], "wgwdw")
@@ -115,7 +115,7 @@ kitchen_wall_part = fuse([bar((536, 1117.8), (536, 1139), 6, 0, KITCHEN_WALL_H, 
 # --- doors, open as drawn ---
 for h, t in [((448, 964), (415, 970)),       # Wood Shop
              ((447, 1096), (408, 1096)),     # Fab Lab
-             ((519, 955), (548, 946.5))]:    # Machine Shop
+             ((519, 955), (548, 946.5))]:    # Machine Room
     glass_leaf(h, t)
 big_restroom_door = bar((529, 975), (565.8, 956.6), LEAF_T / S, 0.5 * IN, DOOR_H - 0.5 * IN)   # white, solid
 for h, t in [((748.8, 1048), (766.4, 1082.6)), ((796, 1156), (779.2, 1130.6)),  # restroom 2, storage

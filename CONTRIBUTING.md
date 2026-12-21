@@ -44,7 +44,7 @@ Start your agent in the project folder and paste this, with your details filled 
 > Read AGENTS.md and follow it. I want to add one object to the model.
 >
 > - Object: [what it is, make and model]
-> - Area: [electronics, fab-lab, kitchen, machine-shop, main-room, mezzanine, sewing, trash-closet or wood-shop]
+> - Area: [electronics, fab-lab, kitchen, machine-room, main-room, mezzanine, sewing, trash-closet or wood-shop]
 > - Size: [width × depth × height]
 > - Position: [distance from which two walls, and which way it faces]
 > - Issue: [number]
