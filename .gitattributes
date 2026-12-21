@@ -1,0 +1,10 @@
+* text=auto eol=lf
+
+*.png binary
+*.step binary
+*.stl binary
+*.3mf binary
+
+# Generated or third-party: keep out of diffs and language stats
+site/model.js -diff linguist-generated
+site/vendor/** -text -diff linguist-vendored

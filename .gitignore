@@ -1,0 +1,17 @@
+# Large exports, regenerated from sf3d.py (see README.md)
+*.step
+*.stl
+*.3mf
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# macOS and editors
+.DS_Store
+.vscode/
+.idea/
+
+# Local Claude Code settings
+.claude/settings.local.json
