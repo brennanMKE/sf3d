@@ -8,6 +8,7 @@ A 3D model of Suite 1736, traced from `Floorplan.png`, and a web page for walkin
 | `Floorplan.png` | The 2003 floor plan with our equipment marked in purple. |
 | `site/` | The walkthrough: a static site with no build step. |
 | `tools/web_mesh.py` | Converts the model to the mesh the site loads. |
+| `tools/plan_image.py` | Makes `site/plan.png`, the drawing the site opens on, without the letterhead and contact details. |
 
 ## Accuracy
 
@@ -35,12 +36,14 @@ A body with a new name also needs adding to `tools/web_mesh.py`, and to `COLOR` 
 
 ## Run the site locally
 
-Open `site/index.html` in a browser, or serve the folder:
+Serve the folder (opening `site/index.html` directly also works, but skips the opening animation):
 
 ```sh
 batty server serve site --open
 ```
 
+- It opens on the flat floor plan, which rises into the model before the camera swings to the front door.
+  Visitors who ask for reduced motion start at the door instead.
 - **Tour** plays a guided flight. **Walk** is first person: mouse to look, W A S D to move, left and right
   arrows to turn, Shift to run, G for the security gate, Esc to free the mouse. **Overview** orbits the
   suite with the roof off.

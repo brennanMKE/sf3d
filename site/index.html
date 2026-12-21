@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Suite 1736 walkthrough</title>
-<meta name="description" content="Walk through a 3D model of Suite 1736: take the guided tour, explore on foot, or look down on the whole suite.">
+<meta name="description" content="Walk through a 3D model of Suite 1736: watch the floor plan rise into three dimensions, take the guided tour, explore on foot, or look down on the whole suite.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&display=swap" rel="stylesheet">
@@ -35,6 +35,8 @@ button:focus-visible,input:focus-visible,#map canvas:focus-visible{outline:3px s
 #pad svg{width:20px;fill:currentColor;vertical-align:middle}
 #pad button:nth-child(1){grid-column:2}#pad button:nth-child(2){grid-column:1}
 [hidden]{display:none!important}
+#skip{display:none;position:fixed;right:16px;bottom:16px;background:var(--bg);padding:0 20px}
+.intro #skip{display:block}.intro footer,.intro #map,.intro #gate{display:none}
 @media(pointer:coarse){.walk #pad{display:grid}}
 @media(max-width:560px){#map canvas{width:84px}header{max-width:calc(100% - 140px)}h1{font-size:19px}button{padding:0 10px;font-size:14px}}
 </style></head><body>
@@ -42,6 +44,7 @@ button:focus-visible,input:focus-visible,#map canvas:focus-visible{outline:3px s
 <header><h1>Suite 1736</h1><p id="where" aria-live="polite">Loading the model</p><button id="gate">Close gate</button></header>
 <div id="map"><canvas id="mini" width="224" height="480" aria-label="Floor map. Select a spot to stand there."></canvas></div>
 <div id="pad"><button data-k="KeyW" aria-label="Forward"><svg viewBox="0 0 20 20"><path d="M10 3l7 12H3z"/></svg></button><button data-k="KeyA" aria-label="Step left"><svg viewBox="0 0 20 20"><path d="M3 10l12-7v14z"/></svg></button><button data-k="KeyS" aria-label="Back"><svg viewBox="0 0 20 20"><path d="M10 17l7-12H3z"/></svg></button><button data-k="KeyD" aria-label="Step right"><svg viewBox="0 0 20 20"><path d="M17 10L5 3v14z"/></svg></button></div>
+<button id="skip">Skip to the front door</button>
 <footer>
 <div class="bar" id="stops" role="group" aria-label="Go to a stop"></div>
 <div class="bar" id="hint" hidden></div>

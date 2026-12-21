@@ -157,6 +157,56 @@ function tourPose(t) {
   return { x, z, feet: g ?? -.15, yaw: l.y0 + (l.y1 - l.y0) * ease(u) + (l.pan ? Math.sin(u * 2 * Math.PI) * l.pan : 0), name: l.name };
 }
 
+// ---------- intro: the floor plan lies flat, rises into the model, then the camera swings to the door ----------
+const PLAN = { x0: 140, y0: 280, x1: 1040, y1: 1500 };     // the part of Floorplan.png in plan.png
+const INTRO = { rise: 2.4, risen: 5, swing: 4.2, end: 10 }; // seconds
+const at = (t, a, b) => ease(Math.min(1, Math.max(0, (t - a) / (b - a)))), mix = (a, b, u) => a + (b - a) * u;
+const SKY = scene.background.clone(), PAPER = new THREE.Color('#ffffff'), INK = new THREE.Color('#4d4d4d');
+const inked = ['perimeter_walls', 'interior_walls', 'kitchen_wall'].map(n => ({ m: mesh[n].material, c: mesh[n].material.color.clone() }));
+let introT = 0, paper = null;
+function introFrame(dt) {
+  introT = Math.min(INTRO.end, introT + dt);
+  const t = introT, up = Math.max(.001, at(t, INTRO.rise, INTRO.risen)), fade = at(t, INTRO.rise, INTRO.risen - 1),
+    world = at(t, INTRO.risen - 1, INTRO.risen + .6);     // sky and street arrive once the paper is gone
+  // the drawing becomes the model
+  for (const o of Object.values(mesh)) { o.visible = t > INTRO.rise; o.scale.y = up; }
+  gate.position.y = gateLift * up; sun.shadow.needsUpdate = up < 1 || t < INTRO.risen + .2;
+  for (const { m, c } of inked) m.color.lerpColors(INK, c, at(t, INTRO.rise + .5, INTRO.risen));
+  paper.material.opacity = 1 - fade; paper.visible = fade < 1;
+  scene.background.lerpColors(PAPER, SKY, world);
+  street.material.opacity = world; street.visible = world > 0;
+  // the camera: straight down with almost no perspective, then a swing round to the front door
+  const u = Math.max(0, (t - INTRO.swing) / (INTRO.end - INTRO.swing)), w = at(u, .45, 1), door = tourPose(0);
+  const wide = innerWidth / innerHeight, fov = mix(5, 45, at(t, INTRO.rise, INTRO.risen));
+  const r = Math.max(30, 22 / wide) / 2 / Math.tan(fov / 2 * D) * mix(1, .8, at(u, 0, .6));
+  const pitch = mix(Math.PI / 2, .42, at(u, 0, .7)), yaw = .75 * Math.sin(Math.PI * Math.min(1, u));
+  const cx = X((PLAN.x0 + PLAN.x1) / 2), cz = Z((PLAN.y0 + PLAN.y1) / 2), flat = Math.cos(pitch) * r;
+  cam.position.set(mix(cx + Math.sin(yaw) * flat, door.x, w), mix(Math.sin(pitch) * r, door.feet + EYE, w), mix(cz + Math.cos(yaw) * flat, door.z, w));
+  cam.rotation.set(mix(-pitch, -.06, w), mix(yaw, door.yaw, w), 0);
+  cam.fov = mix(fov, wide < 1 ? 82 : 68, w); cam.near = mix(r * .1, .05, w); cam.far = r + 200; cam.updateProjectionMatrix();
+  roof.visible = cam.position.y < 4.8; signs.visible = w > .6;
+  if (t >= INTRO.end) endIntro();
+}
+function endIntro() {
+  if (mode !== 'intro') return;
+  for (const o of Object.values(mesh)) { o.visible = true; o.scale.y = 1; }
+  gate.position.y = gateLift; sun.shadow.needsUpdate = true;
+  for (const { m, c } of inked) m.color.copy(c);
+  scene.background.copy(SKY); street.visible = signs.visible = true;
+  street.material.opacity = 1; street.material.transparent = false; street.material.needsUpdate = true;
+  scene.remove(paper); cam.near = .05; cam.far = 200;
+  tourT = 0; tourFeet = tourPose(0).feet; setMode('tour'); setPlay(true);
+}
+function startIntro(texture) {
+  texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8;
+  paper = new THREE.Mesh(new THREE.PlaneGeometry((PLAN.x1 - PLAN.x0) * S, (PLAN.y1 - PLAN.y0) * S),
+    new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }));
+  paper.rotation.x = -Math.PI / 2; paper.position.set(X((PLAN.x0 + PLAN.x1) / 2), .02, Z((PLAN.y0 + PLAN.y1) / 2));
+  scene.add(paper); street.material.transparent = true; street.material.needsUpdate = true;
+  size(); mode = 'intro'; document.body.className = 'intro'; $('where').textContent = 'Floor plan';
+}
+$('skip').onclick = endIntro;
+
 // ---------- modes ----------
 let mode = 'tour', shownStop = '';
 const orb = { yaw: .75, pitch: .95, r: 38, tx: 6, tz: -10.5 };
@@ -218,6 +268,7 @@ addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey || (e.target.id === 'seek' && e.code.startsWith('Arrow'))) return;
   if (e.code === 'Space' && mode === 'tour' && e.target.tagName !== 'BUTTON') { e.preventDefault(); $('play').click(); }
   if (e.code === 'KeyG' && !e.repeat) $('gate').click();
+  if (mode === 'intro') { if (MOVE[e.code] || e.code === 'Escape') { e.preventDefault(); endIntro(); } return; }
   if (!MOVE[e.code]) return;
   e.preventDefault();
   if (mode !== 'walk') setMode('walk');               // moving takes over from the tour
@@ -232,11 +283,11 @@ document.querySelectorAll('[data-k]').forEach(b => {
 });
 canvas.oncontextmenu = e => e.preventDefault();
 let slid = 0;
-canvas.onclick = e => { if (mode === 'walk' && byMouse(e) && slid < 5) grab(); };
+canvas.onclick = e => { if (mode === 'intro') endIntro(); else if (mode === 'walk' && byMouse(e) && slid < 5) grab(); };
 canvas.onpointerdown = e => { slid = 0; if (locked()) return; canvas.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button }); pinch = 0; };
 canvas.onpointerup = canvas.onpointercancel = e => { ptr.delete(e.pointerId); pinch = 0; };
 canvas.onpointermove = e => {
-  const p = ptr.get(e.pointerId); if (!p) return;
+  const p = ptr.get(e.pointerId); if (!p || mode === 'intro') return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; slid += Math.abs(dx) + Math.abs(dy);
   if (mode === 'over') {
     if (ptr.size === 2) {
@@ -320,7 +371,8 @@ function frame(now) {
     me.eye += (me.feet + EYE + (calm ? 0 : Math.sin(stride * 4.2) * .035) - me.eye) * Math.min(1, dt * 12);
     if (shownStop !== 'walk') { shownStop = 'walk'; $('where').textContent = 'Walking freely'; stops.forEach(q => q.b.setAttribute('aria-pressed', false)); }
   }
-  if (mode === 'over') {
+  if (mode === 'intro') introFrame(dt);
+  else if (mode === 'over') {
     const c = Math.cos(orb.pitch), r = orb.r * Math.max(1, 1 / cam.aspect * .8);
     cam.position.set(orb.tx + Math.sin(orb.yaw) * c * r, Math.sin(orb.pitch) * r, orb.tz + Math.cos(orb.yaw) * c * r);
     cam.lookAt(orb.tx, 0, orb.tz);
@@ -335,6 +387,10 @@ const vel = { x: 0, z: 0 }, calm = matchMedia('(prefers-reduced-motion: reduce)'
 addEventListener('keydown', e => fast = e.shiftKey); addEventListener('keyup', e => fast = e.shiftKey);
 sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true;
 drawPlan(); sun.shadow.needsUpdate = true;
-setPlay(playing); setMode('tour'); requestAnimationFrame(frame);
+setPlay(playing); setMode('tour');
+const begin = () => { last = performance.now(); requestAnimationFrame(frame); };
+// Browsers refuse image textures on file:// pages, so opening index.html directly starts at the door.
+if (calm || location.protocol === 'file:') begin();
+else new THREE.TextureLoader().load('plan.png', t => { startIntro(t); begin(); }, undefined, begin);
 /*TEST*/
 }
