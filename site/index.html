@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Suite 1736 walkthrough</title>
+<meta name="description" content="Walk through a 3D model of Suite 1736: take the guided tour, explore on foot, or look down on the whole suite.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17152b);--ink:light-dark(#17152b,#f4f3ff);--soft:light-dark(#ebe9ff,#2c2852);--go:light-dark(#2a12e8,#a79dff);--on:light-dark(#fff,#17152b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#cfe0ee;color:var(--ink);font:500 16px/1.4 Archivo,Helvetica,Arial,sans-serif}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}
+header{position:fixed;left:16px;top:16px;background:var(--bg);padding:12px 16px;border-radius:6px;max-width:calc(100% - 172px)}
+h1{font-size:22px;line-height:1.1;font-weight:800;margin:0}
+header p{margin:4px 0 8px;font-size:14px}
+#gate{background:var(--soft)}
+#map{position:fixed;right:16px;top:16px;background:var(--bg);border-radius:6px;padding:6px;line-height:0}
+#map canvas{width:112px;height:auto;cursor:crosshair}
+footer{position:fixed;left:16px;right:16px;bottom:16px;display:grid;gap:8px;justify-items:center;pointer-events:none}
+footer>*{pointer-events:auto;max-width:100%}
+.bar{background:var(--bg);border-radius:6px;padding:6px;display:flex;gap:4px;align-items:center}
+button{font:600 15px/1 inherit;font-family:inherit;color:var(--ink);background:none;border:0;border-radius:4px;min-height:44px;padding:0 14px;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--soft)}
+button[aria-pressed=true],#play{background:var(--go);color:var(--on)}
+button:focus-visible,input:focus-visible,#map canvas:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+#stops{overflow-x:auto;scrollbar-width:none}
+#stops button{flex:none;min-height:44px}
+#seek{width:min(320px,32vw);accent-color:var(--go);height:44px}
+#hint{padding:10px 14px;font-size:14px}
+#pad{position:fixed;right:16px;bottom:150px;display:none;grid-template-columns:repeat(3,48px);gap:4px}
+#pad button{background:var(--bg);height:48px;padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
+#pad svg{width:20px;fill:currentColor;vertical-align:middle}
+#pad button:nth-child(1){grid-column:2}#pad button:nth-child(2){grid-column:1}
+[hidden]{display:none!important}
+@media(pointer:coarse){.walk #pad{display:grid}}
+@media(max-width:560px){#map canvas{width:84px}header{max-width:calc(100% - 140px)}h1{font-size:19px}button{padding:0 10px;font-size:14px}}
+</style></head><body>
+<canvas id="view" tabindex="0" aria-label="3D view of the suite"></canvas>
+<header><h1>Suite 1736</h1><p id="where" aria-live="polite">Loading the model</p><button id="gate">Close gate</button></header>
+<div id="map"><canvas id="mini" width="224" height="480" aria-label="Floor map. Select a spot to stand there."></canvas></div>
+<div id="pad"><button data-k="KeyW" aria-label="Forward"><svg viewBox="0 0 20 20"><path d="M10 3l7 12H3z"/></svg></button><button data-k="KeyA" aria-label="Step left"><svg viewBox="0 0 20 20"><path d="M3 10l12-7v14z"/></svg></button><button data-k="KeyS" aria-label="Back"><svg viewBox="0 0 20 20"><path d="M10 17l7-12H3z"/></svg></button><button data-k="KeyD" aria-label="Step right"><svg viewBox="0 0 20 20"><path d="M17 10L5 3v14z"/></svg></button></div>
+<footer>
+<div class="bar" id="stops" role="group" aria-label="Go to a stop"></div>
+<div class="bar" id="hint" hidden></div>
+<div class="bar"><span id="tourctl" class="bar" style="padding:0"><button id="play">Pause</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Tour position"></span>
+<button id="m-tour" data-m="tour">Tour</button><button id="m-walk" data-m="walk">Walk</button><button id="m-over" data-m="over">Overview</button></div>
+</footer>
+<script src="vendor/three.min.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body></html>
