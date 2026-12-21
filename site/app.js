@@ -157,51 +157,49 @@ function step(dx, dz) {
   }
 }
 
-// ---------- tour: [px, py, stop name, look-at px, look-at py] ----------
+// ---------- tour: [px, py, stop name, look-at px, look-at py, pitch]; it holds still at each stop, facing the look-at point ----------
+// Between stops the view turns once, straight from one subject to the next, whatever way the path bends.
+const HOLD = 3, PACE = 1.1, TURN = 40;   // seconds, metres a second, degrees a second (averages)
 const ROUTE = [
   [399, 1550, 'Front door', 404, 1300],
   [450, 1505], [456, 1461, 'Trash closet', 503, 1455], [450, 1505], [399, 1500], [399, 1440], [405, 1395],
-  [408, 1366, 'Main room', 520, 1130], [400, 1240, 'Mural', 383, 1110], [448, 1373], [470, 1397],
+  [408, 1366, 'Main room', 520, 1130], [383, 1290, 'Mural', 383, 1110], [448, 1373], [470, 1397],
   [600, 1390, 'Electronics', 760, 1405],
   [640, 1300, 'TV corner', 745, 1245],
-  [590, 1235, 'Marble table', 590, 1160],
+  [590, 1250, 'Marble table', 590, 1168],
   [495, 1200], [490, 1090],
-  [548, 1092], [582, 1115, 'Kitchen', 655, 1090], [548, 1092], [490, 1085],
-  [449, 1078], [420, 1068, 'Fab lab', 335, 1010], [449, 1078], [482, 1070], [484, 965],
-  [443, 945], [415, 925, 'Wood shop', 340, 850], [443, 945], [478, 935],
-  [513.5, 938], [540, 915, 'Machine shop', 600, 815], [513.5, 938], [475, 920], [448, 815],
-  [445, 785, 'Sewing', 480, 690], [400, 730],
+  [548, 1092], [558, 1097, 'Kitchen', 645, 1094], [548, 1092], [490, 1085],
+  [449, 1078], [420, 1068, 'Fab lab', 380, 1038], [449, 1078], [482, 1070], [484, 965],
+  [443, 945], [415, 925, 'Wood shop', 372, 888], [443, 945], [478, 935],
+  [513.5, 938], [540, 915, 'Machine shop', 566, 852], [513.5, 938], [475, 920],
+  [448, 812, 'Sewing', 428, 720], [400, 730],
   [340, 712], [340, 640], [340, 588],
-  [338, 535, 'Mezzanine and loom', 410, 530]];
+  [336, 574, 'Mezzanine and loom', 410, 533, -.3]];
 const D = Math.PI / 180, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ease = t => t * t * (3 - 2 * t);
 const heading = (a, b) => Math.atan2(-(b.x - a.x), -(b.z - a.z));
-const keys = ROUTE.map(([px, py, name, lx, ly]) => ({ x: X(px), z: Z(py), name, look: name && { x: X(lx), z: Z(ly) } }));
+const keys = ROUTE.map(([px, py, name, lx, ly, pitch = -.06]) => ({ x: X(px), z: Z(py), name, pitch, look: name && { x: X(lx), z: Z(ly) } }));
 const legs = [], stops = []; let T = 0;
-{ let yaw = heading(keys[0], keys[0].look);
-  keys.forEach((k, i) => {
-    const next = keys[i + 1];
-    if (k.name) {                                     // stop: slow look around, then turn to the way out
-      stops.push({ name: k.name, t: T + (i ? .3 : 0) });
-      legs.push({ t: T, d: 5, a: k, b: k, y0: yaw, y1: yaw, pan: 32 * D, name: k.name }); T += 5;
-    }
-    if (!next) return;
-    const out = heading(k, next), turn = Math.abs(wrap(out - yaw));
-    if (turn > 50 * D) { const d = turn / (75 * D); legs.push({ t: T, d, a: k, b: k, y0: yaw, y1: yaw + wrap(out - yaw), name: k.name }); T += d; yaw = out; }
-    const after = keys[i + 2];
-    let want = next.look ? heading(next, next.look) : after ? heading(next, after) : out;
-    if (!next.look && Math.abs(wrap(want - out)) > 50 * D) want = out;
-    const len = Math.hypot(next.x - k.x, next.z - k.z), d = Math.max(len / 1.25, Math.abs(wrap(want - yaw)) / (60 * D), .1);
-    legs.push({ t: T, d, a: k, b: next, y0: yaw, y1: yaw + wrap(want - yaw), name: next.name }); T += d; yaw = want;
-  });
+{ let yaw = heading(keys[0], keys[0].look), from = keys[0], path = [];
+  for (const k of keys) {
+    path.push(k); if (!k.name) continue;
+    const cum = [0]; for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + Math.hypot(path[i].x - path[i - 1].x, path[i].z - path[i - 1].z));
+    const turn = wrap(heading(k, k.look) - yaw), len = cum[cum.length - 1];
+    if (len) { const d = Math.max(len / PACE, Math.abs(turn) / (TURN * D)); legs.push({ t: T, d, path, cum, y0: yaw, y1: yaw + turn, p0: from.pitch, p1: k.pitch }); T += d; }
+    yaw += turn; stops.push({ name: k.name, t: T });
+    legs.push({ t: T, d: HOLD, path: [k, k], cum: [0, 0], y0: yaw, y1: yaw, p0: k.pitch, p1: k.pitch, name: k.name }); T += HOLD;
+    from = k; path = [k];
+  }
 }
 let tourT = 0, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, tourFeet = 0;
 function tourPose(t) {
   let l = legs[0]; for (const q of legs) if (q.t <= t) l = q;
-  const u = Math.min(1, (t - l.t) / l.d), e = l.a === l.b ? ease(u) : u;
-  const x = l.a.x + (l.b.x - l.a.x) * e, z = l.a.z + (l.b.z - l.a.z) * e;
+  const u = ease(Math.min(1, (t - l.t) / l.d)), at = u * l.cum[l.cum.length - 1];
+  let i = 1; while (i < l.path.length - 1 && l.cum[i] < at) i++;
+  const a = l.path[i - 1], b = l.path[i], e = (at - l.cum[i - 1]) / (l.cum[i] - l.cum[i - 1] || 1);
+  const x = a.x + (b.x - a.x) * e, z = a.z + (b.z - a.z) * e;
   const up = z < Z(640) && t > T * .6;                // on the stair or mezzanine
   const g = groundAt(x, z, up ? 2.7 : t > T * .6 && z < Z(697) ? 1.6 : .4);
-  return { x, z, feet: g ?? -.15, yaw: l.y0 + (l.y1 - l.y0) * ease(u) + (l.pan ? Math.sin(u * 2 * Math.PI) * l.pan : 0), name: l.name };
+  return { x, z, feet: g ?? -.15, yaw: l.y0 + (l.y1 - l.y0) * u, pitch: l.p0 + (l.p1 - l.p0) * u, name: l.name };
 }
 
 // ---------- intro: the floor plan lies flat, rises into the model, then the camera swings to the door ----------
@@ -303,7 +301,7 @@ for (const s of stops) {
   const b = document.createElement('button'); b.textContent = s.name; s.b = b; $('stops').append(b);
   b.onclick = () => {
     const p = tourPose(s.t);
-    if (mode === 'walk') { Object.assign(me, { x: p.x, z: p.z, feet: p.feet, eye: p.feet + EYE, yaw: p.yaw, pitch: 0 }); canvas.focus({ preventScroll: true }); }
+    if (mode === 'walk') { Object.assign(me, { x: p.x, z: p.z, feet: p.feet, eye: p.feet + EYE, yaw: p.yaw, pitch: p.pitch }); canvas.focus({ preventScroll: true }); }
     else { tourT = s.t; tourFeet = p.feet; }
   };
 }
@@ -400,7 +398,7 @@ function frame(now) {
     if (document.activeElement !== $('seek') || playing) $('seek').value = tourT / T * 1000;
     const p = tourPose(tourT);
     tourFeet += (p.feet - tourFeet) * Math.min(1, dt * 7);
-    Object.assign(me, { x: p.x, z: p.z, feet: p.feet, eye: tourFeet + EYE, yaw: p.yaw, pitch: -.06 });
+    Object.assign(me, { x: p.x, z: p.z, feet: p.feet, eye: tourFeet + EYE, yaw: p.yaw, pitch: p.pitch });
     const s = p.name || 'On the way to ' + (stops.find(q => q.t > tourT) || stops[0]).name.toLowerCase();
     if (s !== shownStop) {
       shownStop = s; $('where').textContent = s;
