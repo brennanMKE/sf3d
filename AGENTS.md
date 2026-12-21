@@ -1,7 +1,8 @@
 # Working on this repo
 
 A 3D model of the Sequoia Fabrica makerspace, built by many people and their AI agents at once. The rules
-below keep changes small and separate so they merge without conflicts. Humans: they apply to you too.
+below keep changes small and separate so they merge without conflicts. Humans: they apply to you too, but start with
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## How it fits together
 
@@ -32,7 +33,7 @@ make serve                        # build, then view at http://localhost:8000
 
 1. **Claim it.** Find or open an issue for the object and comment that you are on it. If someone else has it,
    pick another.
-2. **Branch** from an up-to-date `main`: `object/<area>/<object>`.
+2. **Branch** from an up-to-date `main`: `object/<area>/<object>`. Without write access, do this in a fork.
 3. **Create or edit one folder**, `areas/<area>/<object>/`. Blue blocks are placeholders waiting for this:
    keep the folder, set `status = "modeled"`, replace `plan_outline` and `height` with `at` and `size`, and
    add `object.py`.
@@ -85,6 +86,8 @@ def build():
 ## Measurements
 
 - Never invent one. Use a tape measure, the manual or the maker's drawings, and name it in `source`.
+- Reference photos may be in `photos/`, which git ignores. Take shape and colour from them, not sizes, unless a
+  tape measure or a known length is in view.
 - If you must estimate, write "estimated" in `source`. If a size or position is missing, ask in the issue.
 - If `make check` says your object hits something, measure again. Don't nudge it to make the check pass, and
   don't move someone else's object: say so in the PR.
@@ -93,7 +96,8 @@ def build():
 
 - One object per PR. Related small things, such as four identical stools, can share an object folder.
 - Don't reformat, rename or tidy anything outside your folder.
-- Rebase on `main` before asking for review: `git fetch && git rebase origin/main && make check`. Two PRs can
+- Rebase on `main` before asking for review: `git fetch && git rebase origin/main && make check`
+  (in a fork, fetch and rebase on the original repo's `main`). Two PRs can
   merge cleanly and still put two machines in one spot, so the check has to run on the combined result.
 - If your PR conflicts, it touches something shared. Take that part out.
 - Agents: don't merge PRs, push to `main`, or force-push anyone else's branch.

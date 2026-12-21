@@ -17,8 +17,9 @@ data. The images made from them are.
 
 ## Help fill it in
 
-Blue blocks are placeholders for real things. Pick one, or add something that's missing: open an issue with
-measurements and photos, or model it yourself. [AGENTS.md](AGENTS.md) explains how, for people and AI agents.
+Blue blocks are placeholders for real things. Bring a tape measure and a phone, and your AI agent can do the
+modeling: [CONTRIBUTING.md](CONTRIBUTING.md) walks you through it. [AGENTS.md](AGENTS.md) has the rules your agent
+follows.
 
 ## Accuracy
 
@@ -61,3 +62,8 @@ site; the STEP and STL exports have a plain wall there.
   arrows to turn, Shift to run, G for the security gate, Esc to free the mouse. **Overview** orbits the
   suite with the roof off.
 - `site/vendor/three.min.js` is three.js 0.160.0 (MIT).
+
+## License
+
+[MIT](LICENSE) for the code and models. The mural, the logo and the floor plan drawing are not included; see
+[NOTICE.md](NOTICE.md).

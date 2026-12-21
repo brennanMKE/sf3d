@@ -7,6 +7,9 @@
 # Mural photos: phone originals, which can carry their location
 /mural/
 
+# Your own reference photos, for your agent to look at
+/photos/
+
 # The original floor plan: it carries other people's contact details
 /Floorplan.png
 
