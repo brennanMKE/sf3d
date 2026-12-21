@@ -2,7 +2,7 @@ name = "Black stools"
 status = "modeled"
 source = "Described by a member: black leather padded seat and back, chrome frame, ring foot rest. Every size and the position are estimated"
 
-at = [143, 113]
-rotation = 0              # facing the tables
+at = [90, 39]
+rotation = 90             # facing the tables
 size = [53, 17, 38]       # two stools, 36 in apart
 sign = false

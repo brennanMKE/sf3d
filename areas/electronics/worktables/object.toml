@@ -1,8 +1,8 @@
 name = "Worktables"
 status = "modeled"
-source = "Tops, height, base and outlet panels measured for the storage shelf project; legs, casters and outlet positions estimated from a photo. Position in the room estimated."
+source = "Tops, height, base and outlet panels measured for the storage shelf project; legs, casters and outlet positions estimated from a photo. Orientation described by a member; distance from the side wall estimated."
 
-at = [143, 69]            # the short ends face the east wall, so both long sides can be used
-rotation = 0
+at = [130, 39]            # short ends against the window wall, running out into the room
+rotation = 90
 size = [72, 60, 38.75]    # both tables together, back to back
 sign = false
