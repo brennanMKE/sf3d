@@ -1,0 +1,8 @@
+name = "Workbench"
+status = "modeled"
+source = "Size and position estimated from a photo, scaled against the room and rounded; construction described by a member"
+
+at = [39.2, 78.3]
+rotation = 72.1           # back edge along the window wall
+size = [48, 24, 34]
+sign = false

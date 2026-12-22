@@ -1,0 +1,8 @@
+name = "Folding saw horse"
+status = "modeled"
+source = "Worx Pegasus style folding work table; overall size from the maker's figures in the Machine Room layout project. Position and details estimated from photos"
+
+at = [126, 89.5]
+rotation = 270            # back to the outer wall
+size = [31, 25, 32]
+sign = false
