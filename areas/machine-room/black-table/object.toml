@@ -1,0 +1,8 @@
+name = "Black metal table"
+status = "modeled"
+source = "WEN planer and miter saw stand. Size and position estimated from photos; wheels and foot pedal described by a member, their exact place estimated"
+
+at = [128.5, 26.5]
+rotation = 270            # back to the outer wall
+size = [28, 20, 26]
+sign = false
