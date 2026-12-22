@@ -404,6 +404,7 @@ function frame(now) {
   } else { cam.position.set(me.x, me.eye, me.z); cam.rotation.set(me.pitch, me.yaw, 0); }
   for (const s of signs.children) s.visible = mode === 'over' || s.position.distanceTo(cam.position) > .95;
   drawMap(me.x, me.z, me.yaw);
+  decor?.frame(dt, now / 1000);
   gl.render(scene, cam);
   requestAnimationFrame(frame);
 }
@@ -412,6 +413,8 @@ const vel = { x: 0, z: 0 }, calm = matchMedia('(prefers-reduced-motion: reduce)'
 addEventListener('keydown', e => fast = e.shiftKey); addEventListener('keyup', e => fast = e.shiftKey);
 sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true;
 drawPlan(); sun.shadow.needsUpdate = true;
+// A page can dress the suite by setting window.DECOR before this file loads (see cyberdalia/club.js)
+const decor = window.DECOR?.({ scene, mesh, solid, cam, canvas, me, lineMat, roof, ceiling, street, signs, X, Z, EYE, calm, setMode, mode: () => mode });
 setPlay(playing); setMode('tour');
 const begin = () => { last = performance.now(); requestAnimationFrame(frame); };
 // ?look=fab-lab/laser opens on one object, for checking it and for pull request screenshots
@@ -432,7 +435,7 @@ if (preview) {
   street.visible = false; scene.background = new THREE.Color('#dfe5ea');
 }
 // Browsers refuse image textures on file:// pages, so opening index.html directly starts at the door.
-if (calm || preview || wanted.length || location.protocol === 'file:') begin();
+if (calm || decor || preview || wanted.length || location.protocol === 'file:') begin();
 else loadTexture('plan.png').then(startIntro).catch(e => console.warn(e)).then(begin);
 /*TEST*/
 }

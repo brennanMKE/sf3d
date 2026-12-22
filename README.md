@@ -71,3 +71,11 @@ site; the STEP and STL exports have a plain wall there.
 
 [MIT](LICENSE) for the code and models. The mural, the logo and the floor plan drawing are not included; see
 [NOTICE.md](NOTICE.md).
+
+## Neon club version
+
+`site/cyberdalia/` dresses the suite as Night Compiler, an imaginary 1990s hacker club with moving lights and a
+playable arcade game. It is decoration in the viewer only: nothing in it is part of the measured model.
+
+- See it at `/cyberdalia/`, or add `?club=1` to the main page's address.
+- To make it the main page for everyone, set `club: true` in `site/flags.js`. It is off by default.
