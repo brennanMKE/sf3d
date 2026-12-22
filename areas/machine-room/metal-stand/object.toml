@@ -1,0 +1,8 @@
+name = "Metal stand"
+status = "modeled"
+source = "Position estimated from a photo. Brought over from the Machine Room layout project. Size estimated from a photo"
+
+at = [122, 126.5]
+rotation = 0
+size = [32, 20, 24]
+sign = false
